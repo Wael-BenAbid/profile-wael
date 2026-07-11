@@ -1,0 +1,26 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'waelbenabid1@gmail.com';
+    }
+
+    // Photos & videos shown in the public gallery.
+    match /media/{mediaId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Messages sent from the public contact form.
+    match /messages/{messageId} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'message', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() < 200
+        && request.resource.data.email is string && request.resource.data.email.size() < 200
+        && request.resource.data.message is string && request.resource.data.message.size() < 5000;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
