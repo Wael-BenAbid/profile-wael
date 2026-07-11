@@ -22,16 +22,20 @@
   body {
     @apply bg-[var(--color-ink)] text-[var(--color-paper)] antialiased;
     font-feature-settings: "ss01", "cv01";
-    cursor: none;
-  }
-  @media (max-width: 768px), (hover: none) {
-    body {
-      cursor: auto;
-    }
   }
 }
 
 @layer utilities {
+  /* Only the public showcase mounts <CustomCursor/>, so only it should
+     hide the native cursor — admin pages keep the normal system cursor. */
+  .custom-cursor-active {
+    cursor: none;
+  }
+  @media (max-width: 768px), (hover: none) {
+    .custom-cursor-active {
+      cursor: auto;
+    }
+  }
   .text-outline {
     -webkit-text-stroke: 1px currentColor;
     color: transparent;
