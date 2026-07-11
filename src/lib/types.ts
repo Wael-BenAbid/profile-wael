@@ -44,6 +44,8 @@ export interface Profile {
   bio: string;
   avatarUrl: string;
   avatarStoragePath?: string;
+  faviconUrl?: string;
+  faviconStoragePath?: string;
   phone: string;
   email: string;
   location: string;

@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { doc, setDoc } from 'firebase/firestore';
-import { Github, Instagram, Facebook, Linkedin, Twitter, Music2, MessageCircle, Check } from 'lucide-react';
-import { db } from '@/lib/firebase';
+import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
+import { Github, Instagram, Facebook, Linkedin, Twitter, Music2, MessageCircle, Check, Upload } from 'lucide-react';
+import { db, storage } from '@/lib/firebase';
 import { useProfile } from '@/hooks/useProfile';
 import type { SocialLinks } from '@/lib/types';
 
@@ -21,7 +23,11 @@ export default function SettingsPage() {
   const [phone, setPhone] = useState('');
   const [location, setLocation] = useState('');
   const [socials, setSocials] = useState<SocialLinks>({});
+  const [faviconUrl, setFaviconUrl] = useState('');
+  const [faviconPath, setFaviconPath] = useState('');
+  const [faviconProgress, setFaviconProgress] = useState<number | null>(null);
   const [saved, setSaved] = useState(false);
+  const faviconInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (loading) return;
@@ -29,10 +35,36 @@ export default function SettingsPage() {
     setPhone(profile.phone);
     setLocation(profile.location);
     setSocials(profile.socials ?? {});
+    setFaviconUrl(profile.faviconUrl ?? '');
+    setFaviconPath(profile.faviconStoragePath ?? '');
   }, [loading, profile]);
 
+  const onFaviconUpload = (file: File) => {
+    const path = `profile/favicon-${Date.now()}-${file.name}`;
+    const storageRef = ref(storage, path);
+    const task = uploadBytesResumable(storageRef, file);
+    setFaviconProgress(0);
+    task.on(
+      'state_changed',
+      (snap) => setFaviconProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100)),
+      () => setFaviconProgress(null),
+      async () => {
+        const url = await getDownloadURL(storageRef);
+        if (faviconPath) { try { await deleteObject(ref(storage, faviconPath)); } catch { /* noop */ } }
+        setFaviconUrl(url);
+        setFaviconPath(path);
+        setFaviconProgress(null);
+        if (faviconInput.current) faviconInput.current.value = '';
+      },
+    );
+  };
+
   const onSave = async () => {
-    await setDoc(doc(db, 'settings', 'profile'), { email, phone, location, socials }, { merge: true });
+    await setDoc(
+      doc(db, 'settings', 'profile'),
+      { email, phone, location, socials, faviconUrl, faviconStoragePath: faviconPath },
+      { merge: true },
+    );
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -43,6 +75,39 @@ export default function SettingsPage() {
     <div>
       <h2 className="mb-1 text-2xl font-bold">Paramètres</h2>
       <p className="mb-6 text-sm text-[var(--color-paper)]/45">Coordonnées et réseaux sociaux affichés sur le site (contact, bouton WhatsApp flottant, footer).</p>
+
+      <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.02] p-6">
+        <h3 className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-paper)]/40">Icône du site (favicon)</h3>
+        <p className="mb-4 text-xs text-[var(--color-paper)]/40">L'icône affichée dans l'onglet du navigateur. Format carré recommandé (PNG, SVG, ICO).</p>
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.03]">
+            {faviconUrl ? (
+              <img src={faviconUrl} alt="Favicon" className="h-full w-full object-contain" />
+            ) : (
+              <span className="text-[10px] text-[var(--color-paper)]/30">Par défaut</span>
+            )}
+          </div>
+          <input
+            ref={faviconInput}
+            type="file"
+            accept="image/png,image/svg+xml,image/x-icon,image/jpeg"
+            onChange={(e) => e.target.files?.[0] && onFaviconUpload(e.target.files[0])}
+            className="hidden"
+            id="favicon-upload"
+          />
+          <label
+            htmlFor="favicon-upload"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-xs font-bold hover:bg-white/5"
+          >
+            <Upload size={13} /> Changer l'icône
+          </label>
+        </div>
+        {faviconProgress !== null && (
+          <div className="mt-4 h-1 w-full max-w-xs overflow-hidden rounded-full bg-white/5">
+            <motion.div className="h-full bg-[var(--color-frequency)]" animate={{ width: `${faviconProgress}%` }} />
+          </div>
+        )}
+      </div>
 
       <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.02] p-6">
         <h3 className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-paper)]/40">Contact</h3>

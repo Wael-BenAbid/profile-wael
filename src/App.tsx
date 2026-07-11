@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import FaviconSync from '@/components/FaviconSync';
 import Home from '@/pages/Home';
 import Login from '@/pages/admin/Login';
 import AdminLayout from '@/pages/admin/AdminLayout';
@@ -21,6 +22,7 @@ function RootRoute() {
 export default function App() {
   return (
     <BrowserRouter>
+      <FaviconSync />
       <Routes>
         <Route path="/" element={<RootRoute />} />
         <Route path="/admin/login" element={<Login />} />
