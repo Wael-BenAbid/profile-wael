@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Home from '@/pages/Home';
 import Login from '@/pages/admin/Login';
 import AdminLayout from '@/pages/admin/AdminLayout';
@@ -10,27 +9,20 @@ import SettingsPage from '@/pages/admin/SettingsPage';
 import ProtectedRoute from '@/pages/admin/ProtectedRoute';
 
 const ADMIN_HOSTNAME_PREFIX = 'admin.';
+const isAdminSubdomain = window.location.hostname.startsWith(ADMIN_HOSTNAME_PREFIX);
 
-function AdminSubdomainRedirect() {
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const onAdminSubdomain = window.location.hostname.startsWith(ADMIN_HOSTNAME_PREFIX);
-    if (onAdminSubdomain && location.pathname === '/') {
-      navigate('/admin', { replace: true });
-    }
-  }, [location.pathname, navigate]);
-
-  return null;
+// On admin.wael-ben-abid.me the root path is a dedicated entry point into
+// the admin panel instead of the public showcase — no flash of the public
+// homepage, and the showcase site itself never links to /admin.
+function RootRoute() {
+  return isAdminSubdomain ? <Navigate to="/admin" replace /> : <Home />;
 }
 
 export default function App() {
   return (
     <BrowserRouter>
-      <AdminSubdomainRedirect />
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<RootRoute />} />
         <Route path="/admin/login" element={<Login />} />
         <Route
           path="/admin"

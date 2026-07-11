@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Home, User, Layers, Grid3x3, MessageSquare, Lock } from 'lucide-react';
+import { Home, User, Layers, Grid3x3, MessageSquare } from 'lucide-react';
 
 const links = [
   { href: '#home', label: 'Accueil', icon: Home },
@@ -43,26 +43,6 @@ export default function Dock() {
           )}
         </a>
       ))}
-      <div className="mx-1 h-6 w-px bg-white/10" />
-      <a
-        href="/admin"
-        data-cursor-hover
-        onMouseEnter={() => setHovered('/admin')}
-        onMouseLeave={() => setHovered(null)}
-        className="relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl text-[var(--color-paper)]/40 hover:text-[var(--color-signal)] hover:bg-white/10 transition-colors"
-      >
-        <Lock size={16} strokeWidth={1.75} />
-        {hovered === '/admin' && (
-          <motion.span
-            layoutId="dock-tooltip"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="absolute -top-9 whitespace-nowrap rounded-md bg-[var(--color-paper)] px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-[var(--color-ink)]"
-          >
-            Admin
-          </motion.span>
-        )}
-      </a>
     </motion.nav>
   );
 }
