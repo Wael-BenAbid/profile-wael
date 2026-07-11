@@ -58,6 +58,7 @@ const filters: { key: MediaCategory | 'all'; label: string }[] = [
   { key: 'dev', label: 'Dev' },
   { key: 'design', label: 'Design' },
   { key: 'drone', label: 'Drone' },
+  { key: 'image', label: 'Images' },
   { key: 'video', label: 'Vidéos' },
 ];
 

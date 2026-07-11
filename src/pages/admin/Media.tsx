@@ -9,7 +9,7 @@ import { db, storage } from '@/lib/firebase';
 import type { MediaCategory, MediaItem } from '@/lib/types';
 import { getVideoKind, getYoutubeThumbnail } from '@/lib/videoEmbed';
 
-const categories: MediaCategory[] = ['dev', 'design', 'drone', 'video'];
+const categories: MediaCategory[] = ['dev', 'design', 'drone', 'video', 'image'];
 
 function Thumb({ item }: { item: MediaItem }) {
   if (item.type === 'video') {

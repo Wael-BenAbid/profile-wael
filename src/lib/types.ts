@@ -1,4 +1,4 @@
-export type MediaCategory = 'dev' | 'design' | 'drone' | 'video';
+export type MediaCategory = 'dev' | 'design' | 'drone' | 'video' | 'image';
 
 export interface MediaItem {
   id: string;
