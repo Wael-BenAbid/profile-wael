@@ -77,7 +77,10 @@ export default function Hero() {
 
         {/* Name + role */}
         <div className="order-2 md:order-1 text-center md:text-left">
-          <h1 className="flex flex-wrap justify-center md:justify-start gap-x-4 text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight">
+          <h1
+            translate="no"
+            className="notranslate flex flex-wrap justify-center md:justify-start gap-x-4 text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight"
+          >
             {nameParts.map((word, wi) => (
               <span key={wi} className="inline-flex">
                 {word.split('').map((ch, i) => (
