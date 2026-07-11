@@ -4,7 +4,42 @@ import { Play } from 'lucide-react';
 import { useMedia } from '@/hooks/useMedia';
 import { seedMedia } from '@/lib/seedMedia';
 import Lightbox from './Lightbox';
-import type { MediaCategory } from '@/lib/types';
+import type { MediaCategory, MediaItem } from '@/lib/types';
+import { getVideoKind, getYoutubeThumbnail } from '@/lib/videoEmbed';
+
+function GalleryThumb({ item }: { item: MediaItem }) {
+  if (item.type !== 'video') {
+    return (
+      <img
+        src={item.url}
+        alt={item.caption}
+        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+    );
+  }
+  const kind = getVideoKind(item.url);
+  if (kind === 'direct') {
+    return (
+      <video
+        src={item.url}
+        muted
+        loop
+        playsInline
+        onMouseEnter={(e) => e.currentTarget.play()}
+        onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0; }}
+        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+    );
+  }
+  const thumb = kind === 'youtube' ? getYoutubeThumbnail(item.url) : null;
+  return thumb ? (
+    <img src={thumb} alt={item.caption} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+  ) : (
+    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-white/5 to-white/[0.02]">
+      <Play size={28} className="text-white/30" />
+    </div>
+  );
+}
 
 const filters: { key: MediaCategory | 'all'; label: string }[] = [
   { key: 'all', label: 'Tous' },
@@ -83,23 +118,7 @@ export default function Gallery() {
               className={`group relative overflow-hidden rounded-xl bg-zinc-900 text-left ${i % 5 === 0 ? 'md:col-span-2 md:row-span-2' : ''}`}
             >
               <div className="aspect-square w-full">
-                {item.type === 'video' ? (
-                  <video
-                    src={item.url}
-                    muted
-                    loop
-                    playsInline
-                    onMouseEnter={(e) => e.currentTarget.play()}
-                    onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0; }}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                ) : (
-                  <img
-                    src={item.url}
-                    alt={item.caption}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                )}
+                <GalleryThumb item={item} />
               </div>
               {item.type === 'video' && (
                 <div className="absolute top-2 right-2 rounded-full bg-black/50 p-1.5 backdrop-blur-sm">

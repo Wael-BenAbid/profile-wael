@@ -22,5 +22,11 @@ service cloud.firestore {
         && request.resource.data.message is string && request.resource.data.message.size() < 5000;
       allow read, update, delete: if isAdmin();
     }
+
+    // Editable site content: profile info, hero text/avatar, socials.
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
   }
 }

@@ -8,6 +8,7 @@ import Gallery from '@/components/Gallery';
 import Timeline from '@/components/Timeline';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
+import FloatingWhatsapp from '@/components/FloatingWhatsapp';
 
 export default function Home() {
   return (
@@ -15,6 +16,7 @@ export default function Home() {
       <MeshBackground />
       <CustomCursor />
       <Dock />
+      <FloatingWhatsapp />
       <main className="relative z-10">
         <Hero />
         <Univers />

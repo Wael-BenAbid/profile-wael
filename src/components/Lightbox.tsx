@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { MediaItem } from '@/lib/types';
+import { getEmbedUrl } from '@/lib/videoEmbed';
 
 export default function Lightbox({
   items,
@@ -53,7 +54,16 @@ export default function Lightbox({
             className="max-h-[85vh] max-w-4xl w-full overflow-hidden rounded-2xl"
           >
             {item.type === 'video' ? (
-              <video src={item.url} controls autoPlay className="w-full h-full max-h-[85vh] object-contain bg-black" />
+              getEmbedUrl(item.url) ? (
+                <iframe
+                  src={`${getEmbedUrl(item.url)}?autoplay=1`}
+                  title={item.caption}
+                  allow="autoplay; fullscreen; picture-in-picture"
+                  className="aspect-video w-full max-h-[85vh] bg-black"
+                />
+              ) : (
+                <video src={item.url} controls autoPlay className="w-full h-full max-h-[85vh] object-contain bg-black" />
+              )
             ) : (
               <img src={item.url} alt={item.caption} className="w-full h-full max-h-[85vh] object-contain" />
             )}

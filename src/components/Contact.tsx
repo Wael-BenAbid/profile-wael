@@ -1,19 +1,31 @@
 import { useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { Github, Instagram, Facebook, MessageCircle, Mail, ArrowUpRight, Check } from 'lucide-react';
+import { Github, Instagram, Facebook, Linkedin, Twitter, Music2, MessageCircle, Mail, ArrowUpRight, Check } from 'lucide-react';
 import { db } from '@/lib/firebase';
+import { useProfile } from '@/hooks/useProfile';
+import { notifyNewMessage } from '@/lib/emailNotify';
+import type { MessageType, SocialLinks } from '@/lib/types';
 
-const socials = [
-  { icon: Github, href: 'https://github.com/Wael-BenAbid', label: 'GitHub' },
-  { icon: Instagram, href: 'https://www.instagram.com/wael_ben_abid', label: 'Instagram' },
-  { icon: Facebook, href: 'https://www.facebook.com/waelbenabid', label: 'Facebook' },
-  { icon: MessageCircle, href: 'https://wa.me/21628713038', label: 'WhatsApp' },
-  { icon: Mail, href: 'mailto:waelbenabid1@gmail.com', label: 'Email' },
+const socialIcons: Record<keyof SocialLinks, typeof Github> = {
+  github: Github,
+  instagram: Instagram,
+  facebook: Facebook,
+  whatsapp: MessageCircle,
+  linkedin: Linkedin,
+  twitter: Twitter,
+  tiktok: Music2,
+};
+
+const messageTypes: { key: MessageType; label: string }[] = [
+  { key: 'projet', label: 'Projet / Collaboration' },
+  { key: 'offre', label: "Offre d'emploi" },
+  { key: 'autre', label: 'Autre' },
 ];
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const { profile } = useProfile();
+  const [form, setForm] = useState({ name: '', email: '', message: '', type: 'projet' as MessageType });
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
   const onSubmit = async (e: FormEvent) => {
@@ -22,15 +34,19 @@ export default function Contact() {
     try {
       await addDoc(collection(db, 'messages'), {
         ...form,
+        read: false,
         createdAt: Date.now(),
         serverCreatedAt: serverTimestamp(),
       });
+      notifyNewMessage(form).catch(() => {});
       setStatus('sent');
-      setForm({ name: '', email: '', message: '' });
+      setForm({ name: '', email: '', message: '', type: 'projet' });
     } catch {
       setStatus('error');
     }
   };
+
+  const activeSocials = (Object.keys(socialIcons) as (keyof SocialLinks)[]).filter((k) => profile.socials?.[k]);
 
   return (
     <section id="contact" className="relative w-full max-w-4xl mx-auto px-6 py-28">
@@ -53,6 +69,22 @@ export default function Contact() {
           onSubmit={onSubmit}
           className="md:col-span-3 space-y-4"
         >
+          <div className="flex flex-wrap gap-2">
+            {messageTypes.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setForm({ ...form, type: t.key })}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  form.type === t.key
+                    ? 'border-[var(--color-paper)] bg-[var(--color-paper)] text-[var(--color-ink)]'
+                    : 'border-white/10 text-[var(--color-paper)]/50 hover:border-white/30 hover:text-[var(--color-paper)]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <input
               required
@@ -104,23 +136,34 @@ export default function Contact() {
         >
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--color-paper)]/40">Contact direct</p>
-            <a href="mailto:waelbenabid1@gmail.com" className="mt-2 block text-sm font-medium hover:text-[var(--color-frequency)]">waelbenabid1@gmail.com</a>
-            <a href="tel:+21628713038" className="mt-1 block text-sm font-medium hover:text-[var(--color-frequency)]">+216 28 713 038</a>
+            <a href={`mailto:${profile.email}`} className="mt-2 block text-sm font-medium hover:text-[var(--color-frequency)]">{profile.email}</a>
+            <a href={`tel:${profile.phone.replace(/\s/g, '')}`} className="mt-1 block text-sm font-medium hover:text-[var(--color-frequency)]">{profile.phone}</a>
           </div>
           <div className="flex flex-wrap gap-3">
-            {socials.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor-hover
-                aria-label={s.label}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-[var(--color-paper)]/60 transition-colors hover:border-white/30 hover:text-white"
-              >
-                <s.icon size={16} />
-              </a>
-            ))}
+            {activeSocials.map((key) => {
+              const Icon = socialIcons[key];
+              return (
+                <a
+                  key={key}
+                  href={profile.socials[key]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-hover
+                  aria-label={key}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-[var(--color-paper)]/60 transition-colors hover:border-white/30 hover:text-white"
+                >
+                  <Icon size={16} />
+                </a>
+              );
+            })}
+            <a
+              href={`mailto:${profile.email}`}
+              data-cursor-hover
+              aria-label="email"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-[var(--color-paper)]/60 transition-colors hover:border-white/30 hover:text-white"
+            >
+              <Mail size={16} />
+            </a>
           </div>
         </motion.div>
       </div>

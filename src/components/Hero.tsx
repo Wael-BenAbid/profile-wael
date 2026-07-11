@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import avatar from '@/media/avatar.jpg';
+import { useProfile } from '@/hooks/useProfile';
+import fallbackAvatar from '@/media/avatar.jpg';
 
-const NAME = 'WAEL BEN ABID';
-const ROLES = ['Développeur Full Stack', 'Designer Graphique', 'Créateur Visuel — Drone'];
-
-function RoleSwitcher() {
+function RoleSwitcher({ roles }: { roles: string[] }) {
   const [i, setI] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setI((v) => (v + 1) % ROLES.length), 2400);
+    setI(0);
+    if (roles.length < 2) return;
+    const id = setInterval(() => setI((v) => (v + 1) % roles.length), 2400);
     return () => clearInterval(id);
-  }, []);
+  }, [roles]);
   return (
     <span className="relative inline-block h-6 overflow-hidden align-bottom">
       <AnimatePresence mode="wait">
@@ -23,7 +23,7 @@ function RoleSwitcher() {
           transition={{ duration: 0.45, ease: 'easeInOut' }}
           className="block whitespace-nowrap text-[var(--color-frequency)]"
         >
-          {ROLES[i]}
+          {roles[i]}
         </motion.span>
       </AnimatePresence>
     </span>
@@ -31,6 +31,9 @@ function RoleSwitcher() {
 }
 
 export default function Hero() {
+  const { profile } = useProfile();
+  const nameParts = profile.name.toUpperCase().split(' ');
+
   return (
     <section id="home" className="relative w-full min-h-screen flex flex-col items-center justify-center px-6 pt-28 pb-20">
       {/* status badge */}
@@ -44,7 +47,7 @@ export default function Hero() {
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-frequency)] opacity-75" />
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--color-frequency)]" />
         </span>
-        Disponible pour de nouveaux projets — Bizerte, Tunisie
+        {profile.badge}
       </motion.div>
 
       <div className="flex flex-col md:flex-row items-center gap-10 md:gap-16">
@@ -67,7 +70,7 @@ export default function Hero() {
           />
           <div className="w-36 h-36 md:w-44 md:h-44 rounded-full p-[3px] bg-gradient-to-tr from-[var(--color-signal)] via-[var(--color-violet)] to-[var(--color-frequency)]">
             <div className="w-full h-full rounded-full overflow-hidden border-4 border-[var(--color-ink)] bg-zinc-900">
-              <img src={avatar} alt="Wael Ben Abid" className="w-full h-full object-cover" />
+              <img src={profile.avatarUrl || fallbackAvatar} alt={profile.name} className="w-full h-full object-cover" />
             </div>
           </div>
         </motion.div>
@@ -75,7 +78,7 @@ export default function Hero() {
         {/* Name + role */}
         <div className="order-2 md:order-1 text-center md:text-left">
           <h1 className="flex flex-wrap justify-center md:justify-start gap-x-4 text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight">
-            {NAME.split(' ').map((word, wi) => (
+            {nameParts.map((word, wi) => (
               <span key={wi} className="inline-flex">
                 {word.split('').map((ch, i) => (
                   <motion.span
@@ -91,7 +94,7 @@ export default function Hero() {
             ))}
           </h1>
           <p className="mt-4 font-mono text-base sm:text-lg text-[var(--color-paper)]/70">
-            <RoleSwitcher />
+            <RoleSwitcher roles={profile.roles} />
           </p>
           <motion.p
             initial={{ opacity: 0 }}
@@ -99,8 +102,7 @@ export default function Hero() {
             transition={{ delay: 1.4, duration: 0.8 }}
             className="mt-6 max-w-md text-sm sm:text-base leading-relaxed text-[var(--color-paper)]/60"
           >
-            Je construis des produits web robustes et je les habille d'une identité visuelle forte —
-            du code au cadrage, une seule signature.
+            {profile.tagline}
           </motion.p>
 
           <motion.div
