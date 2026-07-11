@@ -35,7 +35,7 @@ export default function Hero() {
   const nameParts = profile.name.toUpperCase().split(' ');
 
   return (
-    <section id="home" className="relative w-full min-h-screen flex flex-col items-center justify-center px-6 pt-28 pb-20">
+    <section id="home" className="relative w-full min-h-svh flex flex-col items-center justify-center px-6 pt-28 pb-20">
       {/* status badge */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}

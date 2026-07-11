@@ -60,7 +60,7 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--color-ink)] px-6 font-sans text-[var(--color-paper)]">
+    <div className="flex min-h-svh items-center justify-center bg-[var(--color-ink)] px-6 font-sans text-[var(--color-paper)]">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

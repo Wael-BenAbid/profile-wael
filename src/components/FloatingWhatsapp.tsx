@@ -17,11 +17,11 @@ export default function FloatingWhatsapp() {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 2.2, type: 'spring', stiffness: 260, damping: 20 }}
       whileHover={{ scale: 1.08 }}
-      className="fixed bottom-24 right-5 sm:bottom-28 sm:right-8 z-50 flex h-13 w-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/30"
-      style={{ width: 52, height: 52 }}
+      className="fixed bottom-24 right-4 sm:bottom-28 sm:right-8 z-50 flex h-11 w-11 sm:h-[52px] sm:w-[52px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/30"
     >
       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-30" />
-      <MessageCircle size={24} className="relative" fill="white" />
+      <MessageCircle size={20} className="relative sm:hidden" fill="white" />
+      <MessageCircle size={24} className="relative hidden sm:block" fill="white" />
     </motion.a>
   );
 }

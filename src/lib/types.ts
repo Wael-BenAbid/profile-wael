@@ -7,6 +7,10 @@ export interface MediaItem {
   url: string;
   storagePath: string;
   caption: string;
+  /** Longer write-up — only used for `dev` (project) items. */
+  description?: string;
+  /** Live site / repo URL — only used for `dev` (project) items. */
+  link?: string;
   order: number;
   createdAt: number;
 }

@@ -12,7 +12,7 @@ import FloatingWhatsapp from '@/components/FloatingWhatsapp';
 
 export default function Home() {
   return (
-    <div className="grain relative min-h-screen w-full overflow-x-hidden font-sans selection:bg-[var(--color-signal)]/30">
+    <div className="grain relative min-h-svh w-full overflow-x-hidden font-sans selection:bg-[var(--color-signal)]/30">
       <MeshBackground />
       <CustomCursor />
       <Dock />

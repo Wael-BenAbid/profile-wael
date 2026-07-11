@@ -23,7 +23,7 @@ export default function AdminLayout() {
   }, []);
 
   return (
-    <div className="min-h-screen w-full bg-[var(--color-ink)] font-sans text-[var(--color-paper)]">
+    <div className="min-h-svh w-full bg-[var(--color-ink)] font-sans text-[var(--color-paper)]">
       <div className="mx-auto flex max-w-6xl flex-col md:flex-row gap-6 px-4 sm:px-6 py-6 md:py-10">
         <aside className="md:w-56 shrink-0">
           <div className="mb-6 px-1">

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Play } from 'lucide-react';
+import { Play, Code2, ExternalLink } from 'lucide-react';
 import { useMedia } from '@/hooks/useMedia';
 import { seedMedia } from '@/lib/seedMedia';
 import Lightbox from './Lightbox';
@@ -125,8 +125,22 @@ export default function Gallery() {
                   <Play size={12} fill="white" className="text-white" />
                 </div>
               )}
-              <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/0 to-black/0 p-3 opacity-0 transition-opacity group-hover:opacity-100">
-                <p className="text-xs text-white/90">{item.caption}</p>
+              {item.category === 'dev' && (
+                <div className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 backdrop-blur-sm">
+                  <Code2 size={11} className="text-[var(--color-frequency)]" />
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-white/80">Projet</span>
+                </div>
+              )}
+              <div className="absolute inset-0 flex flex-col justify-end gap-1 bg-gradient-to-t from-black/80 via-black/10 to-black/0 p-3 opacity-0 transition-opacity group-hover:opacity-100">
+                <p className="text-xs font-semibold text-white/95">{item.caption}</p>
+                {item.category === 'dev' && item.description && (
+                  <p className="line-clamp-2 text-[11px] text-white/60">{item.description}</p>
+                )}
+                {item.category === 'dev' && item.link && (
+                  <span className="mt-0.5 flex items-center gap-1 text-[10px] text-[var(--color-frequency)]">
+                    <ExternalLink size={10} /> Voir le site
+                  </span>
+                )}
               </div>
             </motion.button>
           ))}

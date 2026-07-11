@@ -1,21 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { Github, Instagram, Facebook, Linkedin, Twitter, Music2, MessageCircle, Mail, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { useProfile } from '@/hooks/useProfile';
 import { notifyNewMessage } from '@/lib/emailNotify';
+import { SocialBadge, socialMeta } from '@/components/SocialBadge';
 import type { MessageType, SocialLinks } from '@/lib/types';
-
-const socialIcons: Record<keyof SocialLinks, typeof Github> = {
-  github: Github,
-  instagram: Instagram,
-  facebook: Facebook,
-  whatsapp: MessageCircle,
-  linkedin: Linkedin,
-  twitter: Twitter,
-  tiktok: Music2,
-};
 
 const messageTypes: { key: MessageType; label: string }[] = [
   { key: 'projet', label: 'Projet / Collaboration' },
@@ -46,7 +37,7 @@ export default function Contact() {
     }
   };
 
-  const activeSocials = (Object.keys(socialIcons) as (keyof SocialLinks)[]).filter((k) => profile.socials?.[k]);
+  const activeSocials = (Object.keys(socialMeta) as (keyof SocialLinks)[]).filter((k) => profile.socials?.[k]);
 
   return (
     <section id="contact" className="relative w-full max-w-4xl mx-auto px-6 py-28">
@@ -140,30 +131,10 @@ export default function Contact() {
             <a href={`tel:${profile.phone.replace(/\s/g, '')}`} className="mt-1 block text-sm font-medium hover:text-[var(--color-frequency)]">{profile.phone}</a>
           </div>
           <div className="flex flex-wrap gap-3">
-            {activeSocials.map((key) => {
-              const Icon = socialIcons[key];
-              return (
-                <a
-                  key={key}
-                  href={profile.socials[key]}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor-hover
-                  aria-label={key}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-[var(--color-paper)]/60 transition-colors hover:border-white/30 hover:text-white"
-                >
-                  <Icon size={16} />
-                </a>
-              );
-            })}
-            <a
-              href={`mailto:${profile.email}`}
-              data-cursor-hover
-              aria-label="email"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-[var(--color-paper)]/60 transition-colors hover:border-white/30 hover:text-white"
-            >
-              <Mail size={16} />
-            </a>
+            {activeSocials.map((key) => (
+              <SocialBadge key={key} platform={key} href={profile.socials[key]!} />
+            ))}
+            <SocialBadge platform="mail" href={`mailto:${profile.email}`} />
           </div>
         </motion.div>
       </div>

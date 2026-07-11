@@ -4,7 +4,7 @@ import {
   addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc,
 } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
-import { Upload, Link2, Trash2, Play } from 'lucide-react';
+import { Upload, Link2, Trash2, Play, ExternalLink } from 'lucide-react';
 import { db, storage } from '@/lib/firebase';
 import type { MediaCategory, MediaItem } from '@/lib/types';
 import { getVideoKind, getYoutubeThumbnail } from '@/lib/videoEmbed';
@@ -29,11 +29,14 @@ export default function Media() {
   const [mode, setMode] = useState<'file' | 'link'>('file');
   const [category, setCategory] = useState<MediaCategory>('drone');
   const [caption, setCaption] = useState('');
+  const [description, setDescription] = useState('');
+  const [projectLink, setProjectLink] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
   const [linkType, setLinkType] = useState<'photo' | 'video'>('video');
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
+  const isDev = category === 'dev';
 
   useEffect(() => {
     const unsub = onSnapshot(query(collection(db, 'media'), orderBy('order', 'asc')), (snap) => {
@@ -44,6 +47,8 @@ export default function Media() {
 
   const resetForm = () => {
     setCaption('');
+    setDescription('');
+    setProjectLink('');
     setLinkUrl('');
     if (fileInput.current) fileInput.current.value = '';
   };
@@ -62,7 +67,9 @@ export default function Media() {
       async () => {
         const url = await getDownloadURL(storageRef);
         await addDoc(collection(db, 'media'), {
-          type, category, url, storagePath: path, caption, order: Date.now(), createdAt: Date.now(),
+          type, category, url, storagePath: path, caption,
+          description: isDev ? description : '', link: isDev ? projectLink : '',
+          order: Date.now(), createdAt: Date.now(),
         });
         setProgress(null);
         resetForm();
@@ -74,7 +81,9 @@ export default function Media() {
     setError('');
     if (!linkUrl.trim()) return;
     await addDoc(collection(db, 'media'), {
-      type: linkType, category, url: linkUrl.trim(), storagePath: '', caption, order: Date.now(), createdAt: Date.now(),
+      type: linkType, category, url: linkUrl.trim(), storagePath: '', caption,
+      description: isDev ? description : '', link: isDev ? projectLink : '',
+      order: Date.now(), createdAt: Date.now(),
     });
     resetForm();
   };
@@ -89,11 +98,15 @@ export default function Media() {
 
   const onCategoryChange = (id: string, next: MediaCategory) => updateDoc(doc(db, 'media', id), { category: next });
   const onCaptionChange = (id: string, next: string) => updateDoc(doc(db, 'media', id), { caption: next });
+  const onDescriptionChange = (id: string, next: string) => updateDoc(doc(db, 'media', id), { description: next });
+  const onLinkChange = (id: string, next: string) => updateDoc(doc(db, 'media', id), { link: next });
 
   return (
     <div>
       <h2 className="mb-1 text-2xl font-bold">Médias</h2>
-      <p className="mb-6 text-sm text-[var(--color-paper)]/45">Photos et vidéos affichées dans la galerie du site.</p>
+      <p className="mb-6 text-sm text-[var(--color-paper)]/45">
+        Dev = projets (image/vidéo + lien du site + description). Design / Drone / Vidéos = simples photos ou vidéos, triées par catégorie.
+      </p>
 
       <div className="mb-12 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
         <div className="mb-5 flex gap-2">
@@ -120,7 +133,7 @@ export default function Media() {
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <input
-            placeholder="Légende (optionnel)"
+            placeholder={isDev ? 'Titre du projet' : 'Légende (optionnel)'}
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
             className="min-w-[180px] flex-1 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm outline-none placeholder:text-[var(--color-paper)]/30"
@@ -168,6 +181,24 @@ export default function Media() {
             </>
           )}
         </div>
+
+        {isDev && (
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-white/5 pt-4">
+            <input
+              placeholder="Lien du site (https://...)"
+              value={projectLink}
+              onChange={(e) => setProjectLink(e.target.value)}
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm outline-none placeholder:text-[var(--color-paper)]/30"
+            />
+            <input
+              placeholder="Petite description du projet"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm outline-none placeholder:text-[var(--color-paper)]/30"
+            />
+          </div>
+        )}
+
         {progress !== null && (
           <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/5">
             <motion.div className="h-full bg-[var(--color-frequency)]" animate={{ width: `${progress}%` }} />
@@ -199,9 +230,31 @@ export default function Media() {
               <input
                 defaultValue={item.caption}
                 onBlur={(e) => onCaptionChange(item.id, e.target.value)}
-                placeholder="Légende"
+                placeholder={item.category === 'dev' ? 'Titre du projet' : 'Légende'}
                 className="w-full rounded-md border border-white/10 bg-transparent px-2 py-1 text-xs outline-none placeholder:text-[var(--color-paper)]/30"
               />
+              {item.category === 'dev' && (
+                <>
+                  <input
+                    defaultValue={item.link}
+                    onBlur={(e) => onLinkChange(item.id, e.target.value)}
+                    placeholder="Lien du site"
+                    className="w-full rounded-md border border-white/10 bg-transparent px-2 py-1 text-xs outline-none placeholder:text-[var(--color-paper)]/30"
+                  />
+                  <textarea
+                    defaultValue={item.description}
+                    onBlur={(e) => onDescriptionChange(item.id, e.target.value)}
+                    placeholder="Description"
+                    rows={2}
+                    className="w-full resize-none rounded-md border border-white/10 bg-transparent px-2 py-1 text-xs outline-none placeholder:text-[var(--color-paper)]/30"
+                  />
+                  {item.link && (
+                    <a href={item.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[10px] text-[var(--color-frequency)]">
+                      <ExternalLink size={10} /> {item.link.replace(/^https?:\/\//, '')}
+                    </a>
+                  )}
+                </>
+              )}
               <button
                 onClick={() => onDelete(item)}
                 className="flex w-full items-center justify-center gap-1.5 rounded-md border border-[var(--color-signal)]/30 py-1.5 text-xs text-[var(--color-signal)] hover:bg-[var(--color-signal)]/10"

@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--color-ink)] font-mono text-xs text-[var(--color-paper)]/40">
+      <div className="flex min-h-svh items-center justify-center bg-[var(--color-ink)] font-mono text-xs text-[var(--color-paper)]/40">
         Chargement...
       </div>
     );

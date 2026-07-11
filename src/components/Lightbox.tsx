@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import type { MediaItem } from '@/lib/types';
 import { getEmbedUrl } from '@/lib/videoEmbed';
 
@@ -48,29 +48,46 @@ export default function Lightbox({
             <ChevronRight size={22} />
           </button>
 
-          <motion.div
-            layoutId={`media-${item.id}`}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-4xl w-full overflow-hidden rounded-2xl"
-          >
-            {item.type === 'video' ? (
-              getEmbedUrl(item.url) ? (
-                <iframe
-                  src={`${getEmbedUrl(item.url)}?autoplay=1`}
-                  title={item.caption}
-                  allow="autoplay; fullscreen; picture-in-picture"
-                  className="aspect-video w-full max-h-[85vh] bg-black"
-                />
+          <div className="flex max-h-[88vh] w-full max-w-4xl flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
+            <motion.div layoutId={`media-${item.id}`} className="max-h-[75vh] w-full overflow-hidden rounded-2xl">
+              {item.type === 'video' ? (
+                getEmbedUrl(item.url) ? (
+                  <iframe
+                    src={`${getEmbedUrl(item.url)}?autoplay=1`}
+                    title={item.caption}
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    className="aspect-video w-full max-h-[75vh] bg-black"
+                  />
+                ) : (
+                  <video src={item.url} controls autoPlay className="w-full h-full max-h-[75vh] object-contain bg-black" />
+                )
               ) : (
-                <video src={item.url} controls autoPlay className="w-full h-full max-h-[85vh] object-contain bg-black" />
+                <img src={item.url} alt={item.caption} className="w-full h-full max-h-[75vh] object-contain" />
+              )}
+            </motion.div>
+
+            {item.category === 'dev' ? (
+              (item.caption || item.description || item.link) && (
+                <div className="w-full max-w-xl rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-center">
+                  {item.caption && <h3 className="text-sm font-bold text-white">{item.caption}</h3>}
+                  {item.description && <p className="mt-1.5 text-xs leading-relaxed text-white/60">{item.description}</p>}
+                  {item.link && (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor-hover
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-paper)] px-4 py-1.5 text-xs font-bold text-[var(--color-ink)]"
+                    >
+                      Visiter le site <ExternalLink size={12} />
+                    </a>
+                  )}
+                </div>
               )
             ) : (
-              <img src={item.url} alt={item.caption} className="w-full h-full max-h-[85vh] object-contain" />
+              item.caption && <p className="text-center text-xs text-white/50 font-mono">{item.caption}</p>
             )}
-          </motion.div>
-          {item.caption && (
-            <p className="absolute bottom-6 left-1/2 -translate-x-1/2 text-center text-xs text-white/50 font-mono">{item.caption}</p>
-          )}
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
