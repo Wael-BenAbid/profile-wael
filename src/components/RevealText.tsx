@@ -1,9 +1,12 @@
 import { Fragment } from 'react';
 import { motion } from 'motion/react';
 
+// No rotateX here on purpose: 3D-transforming live text glyphs triggers a
+// rendering bug on some mobile browsers/GPUs (garbled, overlapping
+// characters mid-transition). A plain slide + fade is safe everywhere.
 const wordVariants = {
-  hidden: { opacity: 0, y: 24, rotateX: 70 },
-  visible: { opacity: 1, y: 0, rotateX: 0 },
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0 },
 };
 
 export default function RevealText({
@@ -17,10 +20,10 @@ export default function RevealText({
 }) {
   const words = text.split(' ');
   return (
-    <span className={className} style={{ perspective: 700 }}>
+    <span className={className}>
       {words.map((w, i) => (
         <Fragment key={i}>
-          {/* This wrapper (not the transformed word inside it) is the element
+          {/* This wrapper (not the animated word inside it) is the element
               Framer observes for whileInView — an untransformed target keeps
               an accurate bounding box, so it isn't self-clipped-invisible by
               its own overflow-hidden before the reveal has even played. */}
@@ -32,9 +35,8 @@ export default function RevealText({
           >
             <motion.span
               className="inline-block"
-              style={{ transformOrigin: '50% 100%' }}
               variants={wordVariants}
-              transition={{ duration: 0.6, delay: delay + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.5, delay: delay + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
             >
               {w}
             </motion.span>

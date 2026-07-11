@@ -77,19 +77,16 @@ export default function Hero() {
 
         {/* Name + role */}
         <div className="order-2 md:order-1 text-center md:text-left">
-          <h1
-            className="flex flex-wrap justify-center md:justify-start gap-x-4 text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight"
-            style={{ perspective: 500 }}
-          >
+          <h1 className="flex flex-wrap justify-center md:justify-start gap-x-4 text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight">
             {nameParts.map((word, wi) => (
               <span key={wi} className="inline-flex">
                 {word.split('').map((ch, i) => (
                   <motion.span
                     key={i}
-                    style={{ transformOrigin: '50% 100%', display: 'inline-block' }}
-                    initial={{ opacity: 0, y: 40, rotateX: 90 }}
-                    animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                    transition={{ delay: 0.3 + (wi * 6 + i) * 0.035, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ display: 'inline-block' }}
+                    initial={{ opacity: 0, y: 40 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 + (wi * 6 + i) * 0.035, duration: 0.5, ease: 'easeOut' }}
                   >
                     {ch}
                   </motion.span>
