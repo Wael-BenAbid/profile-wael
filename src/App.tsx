@@ -6,6 +6,7 @@ import AdminLayout from '@/pages/admin/AdminLayout';
 import Messages from '@/pages/admin/Messages';
 import Media from '@/pages/admin/Media';
 import HeroEditor from '@/pages/admin/HeroEditor';
+import Tracking from '@/pages/admin/Tracking';
 import SettingsPage from '@/pages/admin/SettingsPage';
 import ProtectedRoute from '@/pages/admin/ProtectedRoute';
 
@@ -37,6 +38,7 @@ export default function App() {
           <Route index element={<Messages />} />
           <Route path="media" element={<Media />} />
           <Route path="hero" element={<HeroEditor />} />
+          <Route path="tracking" element={<Tracking />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>

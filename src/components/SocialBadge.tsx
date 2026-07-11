@@ -1,4 +1,5 @@
 import { Github, Instagram, Facebook, Linkedin, Twitter, Music2, MessageCircle, Mail } from 'lucide-react';
+import { trackSocialClick } from '@/lib/analytics';
 import type { SocialLinks } from '@/lib/types';
 
 export const socialMeta: Record<
@@ -34,6 +35,7 @@ export function SocialBadge({
       rel="noopener noreferrer"
       data-cursor-hover
       aria-label={meta.label}
+      onClick={() => trackSocialClick(platform)}
       style={{ width: size, height: size, background: meta.bg }}
       className="flex items-center justify-center rounded-full text-white shadow-lg shadow-black/20 ring-1 ring-white/10 transition-transform duration-200 hover:-translate-y-0.5 hover:scale-105"
     >

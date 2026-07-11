@@ -2,13 +2,14 @@ import { NavLink, Outlet, Link } from 'react-router-dom';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { signOut } from 'firebase/auth';
-import { Mail, Image, UserCircle, Settings, LogOut, ArrowLeft } from 'lucide-react';
+import { Mail, Image, UserCircle, Settings, LogOut, ArrowLeft, LineChart } from 'lucide-react';
 import { auth, db } from '@/lib/firebase';
 
 const nav = [
   { to: '/admin', label: 'Messages', icon: Mail, end: true },
   { to: '/admin/media', label: 'Médias', icon: Image, end: false },
   { to: '/admin/hero', label: 'Hero', icon: UserCircle, end: false },
+  { to: '/admin/tracking', label: 'Tracking', icon: LineChart, end: false },
   { to: '/admin/settings', label: 'Paramètres', icon: Settings, end: false },
 ];
 

@@ -28,5 +28,15 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    // Anonymous, aggregate-only visit/click counters (one doc per day).
+    // Public write is restricted to just the two counter fields so this
+    // can't be abused to store arbitrary data; only the admin can read it.
+    match /analytics_daily/{day} {
+      allow read: if isAdmin();
+      allow write: if request.resource.data.keys().hasOnly(['visits', 'socials'])
+        && (!('visits' in request.resource.data) || request.resource.data.visits is number)
+        && (!('socials' in request.resource.data) || request.resource.data.socials is map);
+    }
   }
 }

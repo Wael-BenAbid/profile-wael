@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { MessageCircle } from 'lucide-react';
 import { useProfile } from '@/hooks/useProfile';
+import { trackSocialClick } from '@/lib/analytics';
 
 export default function FloatingWhatsapp() {
   const { profile } = useProfile();
@@ -13,6 +14,7 @@ export default function FloatingWhatsapp() {
       rel="noopener noreferrer"
       data-cursor-hover
       aria-label="WhatsApp"
+      onClick={() => trackSocialClick('whatsapp')}
       initial={{ opacity: 0, scale: 0.5 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 2.2, type: 'spring', stiffness: 260, damping: 20 }}

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import MeshBackground from '@/components/MeshBackground';
 import CustomCursor from '@/components/CustomCursor';
 import Dock from '@/components/Dock';
@@ -9,8 +10,13 @@ import Timeline from '@/components/Timeline';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import FloatingWhatsapp from '@/components/FloatingWhatsapp';
+import { trackVisit } from '@/lib/analytics';
 
 export default function Home() {
+  useEffect(() => {
+    trackVisit();
+  }, []);
+
   return (
     <div className="grain custom-cursor-active relative min-h-svh w-full overflow-x-hidden font-sans selection:bg-[var(--color-signal)]/30">
       <MeshBackground />
