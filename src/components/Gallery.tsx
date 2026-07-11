@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Play, Code2, ExternalLink } from 'lucide-react';
+import { Play, Code2, ExternalLink, Instagram } from 'lucide-react';
 import { useMedia } from '@/hooks/useMedia';
 import { seedMedia } from '@/lib/seedMedia';
 import Lightbox from './Lightbox';
+import RevealText from './RevealText';
 import type { MediaCategory, MediaItem } from '@/lib/types';
 import { getVideoKind, getYoutubeThumbnail } from '@/lib/videoEmbed';
 
@@ -32,9 +33,20 @@ function GalleryThumb({ item }: { item: MediaItem }) {
     );
   }
   const thumb = kind === 'youtube' ? getYoutubeThumbnail(item.url) : null;
-  return thumb ? (
-    <img src={thumb} alt={item.caption} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-  ) : (
+  if (thumb) {
+    return <img src={thumb} alt={item.caption} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />;
+  }
+  if (kind === 'instagram') {
+    return (
+      <div
+        className="flex h-full w-full items-center justify-center"
+        style={{ background: 'linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)' }}
+      >
+        <Instagram size={28} className="text-white" strokeWidth={1.5} />
+      </div>
+    );
+  }
+  return (
     <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-white/5 to-white/[0.02]">
       <Play size={28} className="text-white/30" />
     </div>
@@ -73,15 +85,9 @@ export default function Gallery() {
           >
             Contact sheet
           </motion.p>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="mt-3 text-3xl sm:text-4xl font-bold"
-          >
-            Galerie
-          </motion.h2>
+          <h2 className="mt-3 text-3xl sm:text-4xl font-bold">
+            <RevealText text="Galerie" delay={0.1} />
+          </h2>
         </div>
         <div className="flex flex-wrap gap-2">
           {filters.map((f) => (
@@ -104,17 +110,18 @@ export default function Gallery() {
       {filtered.length === 0 ? (
         <p className="py-16 text-center text-sm text-[var(--color-paper)]/40">Aucun média dans cette catégorie pour l'instant.</p>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4" style={{ perspective: 1200 }}>
           {filtered.map((item, i) => (
             <motion.button
               key={item.id}
               data-cursor-hover
               layoutId={`media-${item.id}`}
               onClick={() => setOpenIndex(i)}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 30, rotateX: 30, scale: 0.92 }}
+              whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
               viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.4 }}
+              transition={{ duration: 0.5, delay: (i % 6) * 0.05, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: '50% 100%' }}
               className={`group relative overflow-hidden rounded-xl bg-zinc-900 text-left ${i % 5 === 0 ? 'md:col-span-2 md:row-span-2' : ''}`}
             >
               <div className="aspect-square w-full">

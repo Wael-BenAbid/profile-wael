@@ -6,6 +6,8 @@ import { db } from '@/lib/firebase';
 import { useProfile } from '@/hooks/useProfile';
 import { notifyNewMessage } from '@/lib/emailNotify';
 import { SocialBadge, socialMeta } from '@/components/SocialBadge';
+import RevealText from './RevealText';
+import MagicIcon from './MagicIcon';
 import type { MessageType, SocialLinks } from '@/lib/types';
 
 const messageTypes: { key: MessageType; label: string }[] = [
@@ -48,15 +50,18 @@ export default function Contact() {
         className="mb-14 text-center"
       >
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-[var(--color-paper)]/40">Restons en contact</p>
-        <h2 className="mt-3 text-3xl sm:text-4xl font-bold">Un projet en tête ?</h2>
+        <h2 className="mt-3 text-3xl sm:text-4xl font-bold">
+          <RevealText text="Un projet en tête ?" />
+        </h2>
         <p className="mt-3 text-sm text-[var(--color-paper)]/55">Écris-moi un mot, je réponds sous 24h.</p>
       </motion.div>
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-8" style={{ perspective: 1200 }}>
         <motion.form
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 30, rotateY: -8 }}
+          whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
           viewport={{ once: true }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           onSubmit={onSubmit}
           className="md:col-span-3 space-y-4"
         >
@@ -119,10 +124,10 @@ export default function Contact() {
         </motion.form>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 30, rotateY: 8 }}
+          whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
           viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           className="md:col-span-2 flex flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-white/[0.02] p-6"
         >
           <div>
@@ -131,10 +136,14 @@ export default function Contact() {
             <a href={`tel:${profile.phone.replace(/\s/g, '')}`} className="mt-1 block text-sm font-medium hover:text-[var(--color-frequency)]">{profile.phone}</a>
           </div>
           <div className="flex flex-wrap gap-3">
-            {activeSocials.map((key) => (
-              <SocialBadge key={key} platform={key} href={profile.socials[key]!} />
+            {activeSocials.map((key, i) => (
+              <MagicIcon key={key} delay={0.2 + i * 0.08}>
+                <SocialBadge platform={key} href={profile.socials[key]!} />
+              </MagicIcon>
             ))}
-            <SocialBadge platform="mail" href={`mailto:${profile.email}`} />
+            <MagicIcon delay={0.2 + activeSocials.length * 0.08}>
+              <SocialBadge platform="mail" href={`mailto:${profile.email}`} />
+            </MagicIcon>
           </div>
         </motion.div>
       </div>

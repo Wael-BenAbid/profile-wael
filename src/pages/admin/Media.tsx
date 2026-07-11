@@ -4,7 +4,7 @@ import {
   addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc,
 } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
-import { Upload, Link2, Trash2, Play, ExternalLink } from 'lucide-react';
+import { Upload, Link2, Trash2, Play, ExternalLink, Instagram } from 'lucide-react';
 import { db, storage } from '@/lib/firebase';
 import type { MediaCategory, MediaItem } from '@/lib/types';
 import { getVideoKind, getYoutubeThumbnail } from '@/lib/videoEmbed';
@@ -12,15 +12,25 @@ import { getVideoKind, getYoutubeThumbnail } from '@/lib/videoEmbed';
 const categories: MediaCategory[] = ['dev', 'design', 'drone', 'video'];
 
 function Thumb({ item }: { item: MediaItem }) {
-  if (item.type === 'video' && getVideoKind(item.url) !== 'direct') {
-    const thumb = getVideoKind(item.url) === 'youtube' ? getYoutubeThumbnail(item.url) : null;
-    return thumb ? (
-      <img src={thumb} alt={item.caption} className="h-full w-full object-cover" />
-    ) : (
-      <div className="flex h-full w-full items-center justify-center bg-white/5"><Play size={22} className="text-white/30" /></div>
-    );
+  if (item.type === 'video') {
+    const kind = getVideoKind(item.url);
+    if (kind === 'direct') return <video src={item.url} muted className="h-full w-full object-cover" />;
+    if (kind === 'youtube') {
+      const thumb = getYoutubeThumbnail(item.url);
+      if (thumb) return <img src={thumb} alt={item.caption} className="h-full w-full object-cover" />;
+    }
+    if (kind === 'instagram') {
+      return (
+        <div
+          className="flex h-full w-full items-center justify-center"
+          style={{ background: 'linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)' }}
+        >
+          <Instagram size={22} className="text-white" strokeWidth={1.5} />
+        </div>
+      );
+    }
+    return <div className="flex h-full w-full items-center justify-center bg-white/5"><Play size={22} className="text-white/30" /></div>;
   }
-  if (item.type === 'video') return <video src={item.url} muted className="h-full w-full object-cover" />;
   return <img src={item.url} alt={item.caption} className="h-full w-full object-cover" />;
 }
 
@@ -167,7 +177,7 @@ export default function Media() {
                 <option value="photo">Photo</option>
               </select>
               <input
-                placeholder="https://youtube.com/watch?v=... ou lien direct .mp4 / .jpg"
+                placeholder="Lien YouTube, Vimeo, Instagram (reel/post) ou fichier direct .mp4 / .jpg"
                 value={linkUrl}
                 onChange={(e) => setLinkUrl(e.target.value)}
                 className="min-w-[260px] flex-1 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm outline-none placeholder:text-[var(--color-paper)]/30"
@@ -206,7 +216,7 @@ export default function Media() {
         )}
         {error && <p className="mt-3 text-xs text-[var(--color-signal)]">{error}</p>}
         <p className="mt-3 text-[11px] text-[var(--color-paper)]/35">
-          Les liens YouTube / Vimeo sont automatiquement intégrés en lecteur vidéo sur le site.
+          Les liens YouTube, Vimeo et Instagram (reel/post) sont automatiquement intégrés en lecteur vidéo sur le site.
         </p>
       </div>
 

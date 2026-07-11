@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import type { MediaItem } from '@/lib/types';
-import { getEmbedUrl } from '@/lib/videoEmbed';
+import { getEmbedUrl, getVideoKind } from '@/lib/videoEmbed';
 
 export default function Lightbox({
   items,
@@ -49,15 +49,29 @@ export default function Lightbox({
           </button>
 
           <div className="flex max-h-[88vh] w-full max-w-4xl flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
-            <motion.div layoutId={`media-${item.id}`} className="max-h-[75vh] w-full overflow-hidden rounded-2xl">
+            <motion.div
+              layoutId={`media-${item.id}`}
+              className={`max-h-[75vh] overflow-hidden rounded-2xl ${
+                item.type === 'video' && getVideoKind(item.url) === 'instagram' ? 'w-full max-w-sm' : 'w-full'
+              }`}
+            >
               {item.type === 'video' ? (
                 getEmbedUrl(item.url) ? (
-                  <iframe
-                    src={`${getEmbedUrl(item.url)}?autoplay=1`}
-                    title={item.caption}
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    className="aspect-video w-full max-h-[75vh] bg-black"
-                  />
+                  getVideoKind(item.url) === 'instagram' ? (
+                    <iframe
+                      src={getEmbedUrl(item.url)!}
+                      title={item.caption}
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      className="h-[75vh] max-h-[640px] w-full bg-black"
+                    />
+                  ) : (
+                    <iframe
+                      src={`${getEmbedUrl(item.url)}?autoplay=1`}
+                      title={item.caption}
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      className="aspect-video w-full max-h-[75vh] bg-black"
+                    />
+                  )
                 ) : (
                   <video src={item.url} controls autoPlay className="w-full h-full max-h-[75vh] object-contain bg-black" />
                 )

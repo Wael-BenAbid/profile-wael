@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
+import RevealText from './RevealText';
 
 const experiences = [
   { period: 'Jan 2025 — Fév 2025', role: 'Stagiaire PFE', place: 'Tunisie Telecom', text: 'Conception d\'une plateforme RH avec monitoring Grafana et automatisation DevOps.' },
@@ -28,7 +29,9 @@ export default function Timeline() {
         className="mb-14 text-center"
       >
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-[var(--color-paper)]/40">Chronologie</p>
-        <h2 className="mt-3 text-3xl sm:text-4xl font-bold">Parcours</h2>
+        <h2 className="mt-3 text-3xl sm:text-4xl font-bold">
+          <RevealText text="Parcours" />
+        </h2>
       </motion.div>
 
       <div ref={ref} className="relative pl-8">
@@ -48,7 +51,13 @@ export default function Timeline() {
               transition={{ duration: 0.5 }}
               className="relative"
             >
-              <span className="absolute -left-8 top-1.5 h-2 w-2 rounded-full bg-[var(--color-signal)]" />
+              <motion.span
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ type: 'spring', stiffness: 300, damping: 15, delay: 0.15 }}
+                className="absolute -left-8 top-1.5 h-2 w-2 rounded-full bg-[var(--color-signal)]"
+              />
               <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--color-paper)]/40">{e.period}</p>
               <h3 className="mt-1 text-lg font-bold">{e.role}</h3>
               <p className="text-sm text-[var(--color-frequency)]/80">{e.place}</p>

@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import RevealText from './RevealText';
 
 const marqueeItems = [
   'React', 'TypeScript', 'Java · Spring Boot', 'Node.js', 'Python · Django', 'PostgreSQL',
@@ -71,15 +72,9 @@ export default function Skills() {
         >
           Stack &amp; outils
         </motion.p>
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
-          className="mt-3 text-3xl sm:text-4xl font-bold"
-        >
-          Compétences
-        </motion.h2>
+        <h2 className="mt-3 text-3xl sm:text-4xl font-bold">
+          <RevealText text="Compétences" delay={0.1} />
+        </h2>
       </div>
 
       {/* marquee */}
@@ -93,14 +88,15 @@ export default function Skills() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-10">
+      <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-10" style={{ perspective: 1000 }}>
         {groups.map((g, gi) => (
           <motion.div
             key={g.title}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 50, rotateX: 35, scale: 0.95 }}
+            whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
             viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.5, delay: gi * 0.1 }}
+            transition={{ duration: 0.6, delay: gi * 0.12, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: '50% 100%' }}
             className="rounded-2xl border border-white/10 bg-white/[0.02] p-6"
           >
             <h3 className="mb-6 flex items-center gap-2 text-sm font-bold uppercase tracking-wider" style={{ color: g.color }}>
